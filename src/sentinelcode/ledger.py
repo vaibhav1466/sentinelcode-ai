@@ -1,4 +1,5 @@
 import os
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -8,10 +9,18 @@ from .inventory import collect, identity, open_root
 
 REASONS = {"accepted": "evidence-confirmed", "rejected": "evidence-conflicts",
            "inconclusive": "evidence-missing"}
+IDENTIFIER = re.compile("[a-zA-Z][a-zA-Z0-9_-]{0,63}")
+
+
+def project_by_name(db, name):
+    project = db.execute("SELECT * FROM project WHERE name=?", (name,)).fetchone()
+    if not project:
+        raise LookupError
+    return project
 
 
 def register(db, home, name, path):
-    if ".." in path.parts:
+    if not IDENTIFIER.fullmatch(name) or ".." in path.parts:
         raise ValueError
     root = path.absolute()
     if home.is_relative_to(root) or root.is_relative_to(home):
@@ -37,6 +46,23 @@ def rows(db, sql, *args):
 def latest(db, name):
     return db.execute("SELECT * FROM snapshot WHERE project=? ORDER BY id DESC LIMIT 1",
                       (name,)).fetchone()
+
+
+def require(db, name, code):
+    if not IDENTIFIER.fullmatch(code):
+        raise ValueError
+    db.execute("INSERT INTO requirement VALUES(?,?)", (name, code))
+    audit(db, name, "required", code=code)
+    return {"added": code}
+
+
+def decide(db, name, code, snapshot, status):
+    current = latest(db, name)
+    if not current or current["id"] != snapshot or status not in REASONS:
+        raise ValueError
+    event = audit(db, name, "reviewed", snapshot, code)
+    db.execute("INSERT INTO decision VALUES(?,?,?)", (event, status, REASONS[status]))
+    return {"event": event, "decision": status}
 
 
 def index(db, project, commit, details, structured):
@@ -99,9 +125,7 @@ def execute(db, home, args):
             return rows(db, "SELECT name,root FROM project ORDER BY name")
         return register(db, home, args.name, args.path)
     name = args.name
-    project = db.execute("SELECT * FROM project WHERE name=?", (name,)).fetchone()
-    if not project:
-        raise LookupError
+    project = project_by_name(db, name)
     if cmd == "reports":
         from .archive import ingest
         return ingest(db, project, args.snapshot, args.raw)
@@ -113,17 +137,9 @@ def execute(db, home, args):
     if cmd == "graph":
         return export(db, name, args.snapshot)
     if cmd == "require":
-        db.execute("INSERT INTO requirement VALUES(?,?)", (name, args.code))
-        audit(db, name, "required", code=args.code)
-        return {"added": args.code}
+        return require(db, name, args.code)
     if cmd == "review":
-        current = latest(db, name)
-        if not current or current["id"] != args.snapshot:
-            raise ValueError
-        event = audit(db, name, "reviewed", args.snapshot, args.code)
-        db.execute("INSERT INTO decision VALUES(?,?,?)",
-                   (event, args.status, REASONS[args.status]))
-        return {"event": event, "decision": args.status}
+        return decide(db, name, args.code, args.snapshot, args.status)
     if cmd == "manifest":
         data = rows(db, "SELECT * FROM snapshot WHERE project=? AND id=?", name, args.snapshot)
         if not data:

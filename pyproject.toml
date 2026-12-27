@@ -4,18 +4,20 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sentinelcode-ai"
-version = "0.3.0"
+version = "0.4.0.dev0"
 description = "Local repository inventory and human review ledger"
 requires-python = ">=3.11"
 dependencies = []
 
 [project.scripts]
 sentinelcode = "sentinelcode.cli:main"
+sentinelcode-gui = "sentinelcode.gui:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [project.optional-dependencies]
+gui = ["PySide6-Essentials>=6.8,<7"]
 structure = [
   "tree-sitter==0.27.0", "tree-sitter-python==0.25.0",
   "tree-sitter-javascript==0.25.0", "tree-sitter-typescript==0.23.2",

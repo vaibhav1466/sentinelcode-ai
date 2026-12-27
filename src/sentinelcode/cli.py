@@ -9,11 +9,11 @@ from pathlib import Path
 from .database import session
 from .recovery import copy_store
 from .review import REASONS as DISPOSITIONS
-from .ledger import REASONS, execute
+from .ledger import IDENTIFIER, REASONS, execute
 
 
 def identifier(value):
-    if not re.fullmatch("[a-zA-Z][a-zA-Z0-9_-]{0,63}", value):
+    if not IDENTIFIER.fullmatch(value):
         raise argparse.ArgumentTypeError("Use a short public identifier")
     return value
 
@@ -24,12 +24,23 @@ def revision(value):
     return value
 
 
+def manifest_digest(value):
+    if not re.fullmatch("[0-9a-f]{64}", value):
+        raise argparse.ArgumentTypeError("Expected a lowercase SHA-256 manifest digest")
+    return value
+
+
 def parser():
     root = argparse.ArgumentParser(prog="sentinelcode", allow_abbrev=False)
     root.add_argument("--home", type=Path, default=Path.home() / ".sentinelcode")
     commands = root.add_subparsers(dest="command", required=True)
     commands.add_parser("init", help="Initialize private storage")
     commands.add_parser("doctor", help="Check SQLite integrity")
+    gate = commands.add_parser("gate", help="Check recorded human acceptance of a snapshot",
+                               allow_abbrev=False)
+    gate.add_argument("name", type=identifier)
+    gate.add_argument("snapshot", type=int)
+    gate.add_argument("--manifest", type=manifest_digest, required=True)
     for action in ("backup", "restore"):
         copy = commands.add_parser(action, help="Copy --home to a fresh verified directory")
         copy.add_argument("destination", type=Path)
@@ -92,7 +103,11 @@ def main(argv=None):
                 from .archive import MAX_REPORT
                 args.raw = sys.stdin.buffer.read(MAX_REPORT + 1)
             with session(home, args.command == "init", write) as db:
-                result = execute(db, home, args)
+                if args.command == "gate":
+                    from .workspace import check_gate
+                    result = check_gate(db, args.name, args.snapshot, args.manifest)
+                else:
+                    result = execute(db, home, args)
     except ImportError:
         print(json.dumps({"error": "Install sentinelcode-ai[structure]"}), file=sys.stderr)
         return 1
@@ -106,6 +121,8 @@ def main(argv=None):
     finally:
         os.umask(prior)
     print(json.dumps(result, sort_keys=True, indent=2))
+    if args.command == "gate" and not result["passed"]:
+        return 3
     return 0
 
 
