@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SentinelCode AI · Local preview</title>
+<style>
+*{box-sizing:border-box}
+:root{--blue:#4059cf;--green:#087d65;--red:#bc3e55;--amber:#a55d0c;--line:#dfe5ee;--slate:#596984}
+body{margin:0;background:#f4f6fb;color:#1b2840;font:15px/1.4 Lato,system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit;background:white;border-radius:7px;border:1px solid #ced6e4;min-height:37px;padding:6px 12px;max-width:100%}
+button,select,label{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600}
+button:hover:enabled,select:hover{background:#f4f6ff;border-color:#a3b0e7}
+button:disabled{opacity:.53;cursor:default}
+button.primary{background:var(--blue);color:white;border-color:var(--blue)}
+button.primary:hover:enabled{background:#3247ba}
+button.link{background:transparent;border:0;padding:0;color:var(--blue);min-height:26px;font-size:14px}
+button.link:hover:enabled{background:transparent;text-decoration:underline}
+svg{width:17px;height:17px;flex-shrink:0}
+header,nav{background:#fff;border-bottom:1px solid var(--line)}
+.wrap,main,footer{max-width:1320px;margin:auto;padding:0 26px}
+.flex,.wrap,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header .wrap{padding-block:15px}
+.brand{font-size:19px;letter-spacing:-.5px;font-weight:800;margin-right:12px}
+.brand svg{width:29px;height:30px;color:var(--blue)}
+.project{color:var(--slate);padding-left:20px;border-left:1px solid var(--line)}
+.space{flex:1}
+.tag{font-size:12px;background:#edf0ff;color:#354bbb;border-radius:6px;padding:7px 12px}
+select{min-width:144px;font-size:14px}
+nav .wrap{gap:14px}
+nav button{border:0;background:none;color:var(--slate);border-radius:0;border-bottom:3px solid transparent;padding:13px 10px}
+nav button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+h1,h2,h3,p{margin:0}
+h1{font-size:25px;letter-spacing:-.55px}
+h2{font-size:17px;letter-spacing:-.2px}
+h3{font-size:25px}
+small,.muted,footer{font-size:14px;color:var(--slate)}
+#heading{margin:23px 0 17px}
+.grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:16px}
+article{padding:21px;background:white;border:1px solid var(--line);border-radius:13px;min-width:0}
+article>.flex:first-child{margin-bottom:14px}
+.gate{gap:24px;flex-wrap:nowrap;margin-top:13px}
+.ring{width:111px;height:111px;border-radius:50%;padding:10px;flex:none}
+.ring div{background:white;height:100%;border-radius:50%;display:grid;place-content:center;text-align:center}
+.ring b{font-size:23px}
+.ring small{font-size:12px}
+.gate p{margin:6px 0 12px}
+.big{font-size:29px;letter-spacing:-.6px;margin:8px 0 13px;font-weight:750}
+.track{display:flex;gap:3px;margin:12px 0 17px;height:10px}
+.track i,.bar,.bar b{border-radius:4px;display:block;height:100%}
+.stats{display:flex;flex-direction:column;gap:20px}
+.lang{display:grid;grid-template-columns:93px 1fr 47px;align-items:center;gap:12px;margin:8px 0}
+.bar{background:#edf0f6;height:8px}
+.lang span:last-child{text-align:right}
+.inventory{display:flex;flex-direction:column;min-height:314px}
+.digest{margin-top:auto;padding-top:18px}
+.scroller{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;text-align:left}
+td,th{padding:9px 10px;white-space:nowrap}
+td{border-bottom:1px solid #eef1f6}
+th{background:#f4f6fa;color:#52637d;font-size:13px;font-weight:650}
+td button.link{font-size:15px;color:inherit;font-weight:400;min-height:unset;text-align:left}
+tbody tr:has(button):hover,tr.active{background:#e8edff;color:#243a91}
+label{display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid var(--line);border-radius:7px;margin:12px 0}
+label:has(:checked){border-color:var(--blue);background:#edf1ff}
+label input{margin:0;min-height:18px;accent-color:var(--blue)}
+.editor{display:flex;flex-direction:column;gap:10px;overflow-wrap:anywhere}
+.editor .flex{margin-top:auto}
+.filter{margin-bottom:14px}
+.filter input{min-width:100px;flex:1}
+footer{font-size:13px;padding-block:24px}
+footer a{color:var(--blue);text-decoration:none}
+footer a:hover{text-decoration:underline}
+dialog{color:inherit;border:1px solid var(--line);border-radius:13px;padding:24px;width:min(460px,92vw);overflow-wrap:anywhere}
+dialog::backdrop{background:#18224366}
+dialog .flex{margin-top:18px}
+dialog p{margin:12px 0}
+dialog input{width:100%}
+.empty{color:var(--slate);padding:20px 0}
+@media(max-width:940px){.grid{grid-template-columns:1fr}.inventory{min-height:auto}.stats{gap:10px}.wrap,main,footer{padding-inline:18px}.gate{flex-wrap:wrap}.project{display:none}}
+@media(max-width:640px){.wrap,main,footer{padding-inline:12px}.tag{padding:5px 9px}header .wrap{gap:8px}.brand{margin:0;gap:6px;font-size:17px}header select{flex:1;flex-basis:70%}nav .wrap{flex-wrap:nowrap;gap:4px;justify-content:space-between}nav button{font-size:13px;padding:12px 2px}nav svg{display:none}#heading>div:first-child{width:100%}#heading .space{display:none}#heading{gap:9px}#heading button{flex:1;font-size:14px;padding-inline:6px}article{padding:15px}.ring{height:86px;width:86px;padding:7px}.gate{gap:15px}.gate>div:last-child{flex:1}.gate .primary{font-size:13px}h3{font-size:20px}.lang{grid-template-columns:76px 1fr 27px}.digest{gap:6px}td,th{padding-inline:6px}td,td button.link{font-size:14px}.prev{display:none}.flex{row-gap:9px}}
+</style>
+<header><div class="wrap">
+<div class="brand flex"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0 23 6 17.5 9 12 6 6.5 9 17.5 15 12 18 1 12V6z M12 24 1 18 6.5 15 12 18 17.5 15 6.5 9 12 6 23 12V18z"/></svg>SentinelCode AI</div>
+<span class="project flex" id="project"></span>
+<span class="space"></span><span class="tag">Demo · temporary</span>
+<select aria-label="Snapshot" id="snapshot"></select><button id="reset" title="Reset sample data" aria-label="Reset sample data"></button>
+</div></header>
+<nav><div class="wrap" id="tabs"></div></nav>
+<main>
+<div class="flex" id="heading"></div>
+<div id="content"></div>
+</main>
+<footer><span id="feedback" role="status">Reload to reset sample data.</span><span class="space"></span><a href="/desktop" target="_blank" rel="noopener">Desktop screenshot ↗</a><span>Human decisions only · No automated security verdict</span></footer>
+<dialog id="modal"><form id="form"><h2 id="dialogtitle"></h2><div id="body"></div><div class="flex"><span class="space"></span><button id="cancel" type="button">Cancel</button><button class="primary" id="confirm"></button></div></form></dialog>
+<script>
+const sample=/*SAMPLE*/;
+const $=id=>document.getElementById(id);
+const icons={Overview:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','Review queue':'M2 6l2 2 4-5m3 3h10M2 17l2 2 4-5m3 3h10',Files:'M3 4h7l2 3h9v13H3z M3 10h18','Decision history':'M3 4v6h6M3 10a9 9 0 1 1 1 7M12 6v6l4 2',save:'M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6',snap:'M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5',reset:'M21 4v6h-6M3 20v-6h6M21 10a9 9 0 0 0-17-3M3 14a9 9 0 0 0 17 3',check:'M3 12l6 6L21 5'};
+const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
+const tabs=['Overview','Review queue','Files','Decision history'];
+const colors={accepted:'green',rejected:'red',pending:'slate',inconclusive:'amber',Added:'green',Modified:'blue',Deleted:'red'};
+const words={accepted:'Accept · Evidence confirmed',rejected:'Reject · Evidence conflicts',inconclusive:'Inconclusive · Evidence missing'};
+const reasons={accepted:'evidence-confirmed',rejected:'evidence-conflicts',inconclusive:'evidence-missing'};
+const state=s=>s?`<span style="color:var(--${colors[s]||'slate'})">${s[0].toUpperCase()+s.slice(1)}</span>`:'—';
+const link=(text,action)=>`<button class="link" data-action="${action}">${text}</button>`;
+const table=(heads,rows)=>rows.length?`<div class="scroller"><table><thead><tr>${heads.map(h=>`<th class="${h==='Previous'?'prev':''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:'<p class="empty">No matching records</p>';
+const now=()=>new Date().toISOString().slice(0,19).replace('T',' ');
+let sid=0,page=0,code='',s,prev,entries,active;
+const data=sample.snapshots;
+$('reset').innerHTML=icon('reset');
+$('project').innerHTML=icon('Files')+sample.name;
+$('snapshot').onchange=e=>{sid=Number(e.target.value);code='';render()};
+function ask(title,body,confirm,action){
+ $('dialogtitle').textContent=title;$('body').innerHTML=body;$('confirm').textContent=confirm;
+ $('cancel').hidden=!action;$('cancel').onclick=()=>$('modal').close();
+ $('form').onsubmit=e=>{e.preventDefault();if(action&&action()===false)return;$('modal').close()};
+ $('modal').showModal()
+}
+$('reset').onclick=()=>ask('Reset demo','<p>Discard your changes to the sample project?</p>','Reset',()=>location.reload());
+function render(){
+ s=data[sid];prev=data[sid+1];entries=Object.entries(s.requirements);
+ active=entries.filter(([,v])=>v!=='accepted').sort((a,b)=>['rejected','inconclusive','pending'].indexOf(a[1])-['rejected','inconclusive','pending'].indexOf(b[1]));
+ if(!Object.hasOwn(s.requirements,code))code=(active[0]||entries[0])[0];
+ $('snapshot').innerHTML=data.map((v,i)=>`<option value="${i}" ${sid===i?'selected':''}>Snapshot #${v.id}${i?'':' · Latest'}</option>`).join('');
+ $('tabs').innerHTML=tabs.map((t,i)=>`<button data-action="tab${i}" aria-pressed="${page===i}">${icon(t)}${t}</button>`).join('');
+ $('heading').innerHTML=`<div><h1>${sample.name}</h1><div class="muted">Snapshot #${s.id}　/　${s.created} UTC</div></div><span class="space"></span><button data-action="export">${icon('save')}Export review</button>${sid?'<span class="tag">Historical · Read only</span>':'<button class="primary" data-action="new">'+icon('snap')+'New snapshot</button>'}`;
+ $('feedback').textContent='Reload to reset sample data.';
+ [overview,queue,files,historyView][page]();
+}
+function requirementRows(list){
+ return table(['Requirement','Status','Previous'],list.map(([c,v])=>`<tr class="${page===1&&code===c?'active':''}"><td>${link(c,'code:'+c)}</td><td>${state(v)}</td><td class="prev">${state(prev?.history.find(h=>h.code===c)?.status)}</td></tr>`))
+}
+function overview(){
+ const accepted=entries.length-active.length;
+ const counts=['pending','inconclusive','rejected'].map(k=>[k,active.filter(([,v])=>k===v).length]);
+ const changes=['Added','Modified','Deleted'].map(k=>[k,s.files.filter(f=>f.change===k).length]);
+ const total=changes.reduce((a,b)=>a+b[1],0),langs={};
+ const current=s.files.filter(f=>f.change!=='Deleted');
+ current.forEach(f=>langs[f.language]=(langs[f.language]||0)+1);
+ $('content').innerHTML=`<div class="grid">
+ <article><h2>Requirement gate</h2><div class="gate flex">
+ <div class="ring" style="background:conic-gradient(var(--${active.length?'blue':'green'}) ${100*accepted/entries.length}%,#e9edf6 0)"><div><b>${accepted}/${entries.length}</b><small>accepted</small></div></div>
+ <div><h3 style="color:var(--${counts[2][1]?'red':active.length?'amber':'green'})">${counts[2][1]?'Changes requested':active.length?'Needs review':'All accepted'}</h3>
+ <p class="muted">${counts.filter(([,v])=>v).map(([k,v])=>v+' '+k).join('　·　')||'All requirements accepted.'}</p>
+ <button data-action="tab1" class="primary">${icon('Review queue')}${sid?'View':'Review'} requirements</button></div></div></article>
+ <article><div class="flex"><h2>${prev?'Changes since #'+prev.id:'Initial snapshot'}</h2><span class="space"></span>${link('View files →','tab2')}</div>
+ <div class="big">${total} files ${prev?'changed':'indexed'}</div>
+ <div class="track">${total?changes.filter(([,v])=>v).map(([k,v])=>`<i style="flex:${v};background:var(--${colors[k]})"></i>`).join(''):'<i style="background:#e9edf6;flex:1"></i>'}</div>
+ <div class="flex muted">${changes.map(([k,v])=>`<span style="color:var(--${colors[k]})">● &nbsp;${v} ${k.toLowerCase()}</span>`).join('')}</div></article>
+ <article><div class="flex"><h2>Needs attention</h2><span class="space"></span>${link('Full queue →','tab1')}</div>${active.length?requirementRows(active):'<p class="empty">No outstanding requirements.</p>'}</article>
+ <article class="inventory"><div class="flex"><h2>Inventory</h2><span class="space"></span><small>${current.length} files</small></div>
+ <div class="stats">${Object.entries(langs).sort((a,b)=>b[1]-a[1]).map(([k,n],i)=>`<div class="lang"><span>${k}</span><div class="bar"><b style="width:${100*n/current.length}%;background:${['#4159cc','#138375','#8665c5','#cc8a38'][i]}"></b></div><span>${n}</span></div>`).join('')}</div>
+ <div class="flex digest"><small>Manifest SHA-256</small><span class="space"></span>${link(s.manifest.slice(0,10)+'…'+s.manifest.slice(-6)+' ↗','digest')}</div></article></div>`
+}
+
+function queue(){
+ $('content').innerHTML=`<div class="grid"><article>
+ <div class="flex"><h2>Requirements · ${entries.length}</h2><span class="space"></span>${sid?'':'<button data-action="add">+ Add requirement</button>'}</div>
+ <div class="flex filter"><input type="search" placeholder="Find requirement" id="find" aria-label="Find requirement"><select id="mode" aria-label="Filter status"><option>All statuses</option><option>Outstanding</option><option>Pending</option><option>Accepted</option><option>Rejected</option><option>Inconclusive</option></select></div>
+ <div id="list"></div></article><article class="editor"><h2>${code}</h2>
+ <small>Snapshot #${s.id}　·　${state(s.requirements[code])}</small>
+ <p class="muted">${sid?'This snapshot is read-only.':'Use the supporting evidence held in your team’s register.'}</p>
+ <div>${Object.entries(words).map(([k,text])=>`<label><input type="radio" name="decision" value="${k}" ${s.requirements[code]===k?'checked':''} ${sid?'disabled':''}>${text}</label>`).join('')}</div>
+ <div class="flex">${sid?'':'<button id="save" class="primary" data-action="save" disabled>'+icon('check')+'Record decision</button>'}
+ <button data-action="next" ${active.some(([c,v])=>c!==code&&v==='pending')?'':'disabled'}>Next pending →</button></div></article></div>`;
+ const filter=()=>{const mode=$('mode').value.toLowerCase();$('list').innerHTML=requirementRows(entries.filter(([c,v])=>c.toLowerCase().includes($('find').value.toLowerCase())&&(mode==='all statuses'||mode===v||mode==='outstanding'&&v!=='accepted')))};
+ $('find').oninput=$('mode').onchange=filter;filter();
+ document.querySelectorAll('[name=decision]').forEach(r=>r.onchange=()=>{$('save').disabled=r.value===s.requirements[code]})
+}
+function files(){
+ $('content').innerHTML=`<article><div class="flex filter"><h2>${prev?'Snapshot #'+prev.id+' → #'+s.id:'Initial inventory'}</h2><span class="space"></span>
+ <select id="mode" aria-label="File filter"><option>Changes</option><option>Current files</option><option>Added</option><option>Modified</option><option>Deleted</option></select>
+ <input type="search" id="find" placeholder="Relative path" aria-label="Search paths"></div><div id="list"></div></article>`;
+ const bytes=n=>n===null?'—':n+' B';
+ const filter=()=>{const mode=$('mode').value;
+ $('list').innerHTML=table(['Path','Change','Language','Before','After'],s.files.filter(f=>f.path.toLowerCase().includes($('find').value.toLowerCase())&&(mode==='Changes'?f.change!=='Unchanged':mode==='Current files'?f.change!=='Deleted':mode===f.change)).map(f=>`<tr><td>${f.path}</td><td>${state(f.change)}</td><td>${f.language}</td><td>${bytes(f.old_size)}</td><td>${bytes(f.size)}</td></tr>`))};
+ $('find').oninput=$('mode').onchange=filter;filter()
+}
+function historyView(){
+ $('content').innerHTML=`<article><div class="flex"><h2>Decisions for snapshot #${s.id}</h2></div>${table(['Event','Recorded (UTC)','Requirement','Decision','Reason'],s.history.map(h=>`<tr><td>${h.id}</td><td>${h.created}</td><td>${link(h.code,'code:'+h.code)}</td><td>${state(h.status)}</td><td>${h.reason}</td></tr>`))}</article>`
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-action]')?.dataset.action;if(!a)return;
+ if(a.startsWith('tab')){page=Number(a.slice(3));code='';render()}
+ if(a.startsWith('code:')){page=1;code=a.slice(5);render()}
+ if(a==='digest')ask('Manifest SHA-256',`<p>${s.manifest}</p>`,'Close');
+ if(a==='next'){
+   const i=entries.findIndex(([c])=>c===code);
+   code=entries.slice(i+1).concat(entries.slice(0,i)).find(([,v])=>v==='pending')[0];render()
+ }
+ if(a==='save'&&!sid){
+   const status=document.querySelector('[name=decision]:checked')?.value;if(!status)return;
+   s.requirements[code]=status;
+   const id=1+Math.max(0,...data.flatMap(v=>v.history.map(h=>h.id)));
+   s.history.unshift({id,code,status,reason:reasons[status],created:now()});
+   render();$('feedback').textContent=code+' decision saved in this browser tab.'
+ }
+ if(a==='add'&&!sid)ask('Add a sample requirement','<p>Use a demo ID with letters, numbers, hyphens or underscores.</p><input aria-label="Requirement ID" id="req" required maxlength="64" pattern="[A-Za-z][A-Za-z0-9_\\-]{0,63}" placeholder="Release-policy">','Add',()=>{
+    const value=$('req').value;if(!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(value)||Object.hasOwn(s.requirements,value)){ $('req').setCustomValidity('Use a new, valid requirement ID.');$('req').reportValidity();$('req').oninput=()=>$('req').setCustomValidity('');return false }
+    s.requirements[value]='pending';code=value;render()
+ });
+ if(a==='new'&&!sid)ask('New sample snapshot','<p>Use the same sample files and start all requirements as pending. No local folder will be read.</p>','Create snapshot',()=>{
+   data.unshift({id:s.id+1,created:now(),manifest:s.manifest,requirements:Object.fromEntries(entries.map(([c])=>[c,'pending'])),files:s.files.filter(f=>f.change!=='Deleted').map(f=>({...f,old_size:f.size,change:'Unchanged'})),history:[]});
+   page=0;code='';render()
+ });
+ if(a==='export'){
+   const {files,...review}=s;
+   const url=URL.createObjectURL(new Blob([JSON.stringify({demo:true,project:sample.name,...review},null,2)],{type:'application/json'}));
+   const download=document.createElement('a');download.href=url;download.download='demo-review-'+s.id+'.json';download.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }
+});
+render();
+</script>
+</html>
