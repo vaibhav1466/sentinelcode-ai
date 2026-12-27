@@ -1,5 +1,13 @@
 # Verification · 2026-12-23
 
+## Desktop development build · 2026-12-27
+
+On Linux with Python 3.14.7 and PySide6 Essentials 6.12.1, the offline wheel installation in `tests/verify.sh` passed all 38 tests under Xvfb with the structure dependencies present. CLI inventory, review, doctor and structural export smoke checks succeeded. A separate base Python run passed 31 tests and skipped seven optional cases. The installed desktop entry point opened the synthetic demo under X11 and removed its temporary store on close.
+
+The desktop checks cover authorization, project registration, review changes, historical read-only controls, file filtering, stale decisions and export. Service tests cover project isolation, manifest and snapshot matching, gate exit codes, redaction, rollback and old schema handling. Testing used synthetic data. Other desktop platforms and production scale remain unverified.
+
+## Initial CLI verification
+
 Linux, Python 3.14.7, pip 26.1.1, setuptools 78.1.1. Initial nine CLI tests passed. After tightening registration, sh tests/verify.sh built and installed the wheel offline in a temporary directory. All 12 unittest cases passed in 1.477 seconds. The installed executable initialized storage, registered a synthetic tree, indexed one file, recorded DOC1 as inconclusive, showed that count and returned database ok.
 
 Strategy uses temporary trees and databases, real CLI parsing and controlled failure injection. SR1 and SR6 cover authorization, aliases, root replacement and metadata handling. SR2 covers links, FIFO, limits and truncated reads. SR3 checks absence of a marker in SQLite. SR4 checks isolation, invalid IDs, stale decisions and history. SR5 covers rollback after injected audit failure and unknown schema refusal. This is sampled coverage. Concurrent filesystem races, crash recovery, other interpreters and deployment environments remain untested.

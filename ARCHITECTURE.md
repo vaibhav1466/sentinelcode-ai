@@ -2,6 +2,14 @@
 
 The local product records what files existed and which explicit requirements a human reviewed. It makes no vulnerability or compliance determination.
 
+## Desktop and review gate
+
+The optional PySide6 desktop and CLI use the same ledger operations for registration, inventory, requirement creation and decisions. The desktop runs one transaction at a time in a background thread. Each operation owns its SQLite connection. Only the main thread updates widgets. Desktop registration includes the first inventory in the same write transaction.
+
+`workspace.py` builds project-scoped snapshot views. File comparisons use stored hashes and include deletions. Requirement registration applies to the current snapshot and future snapshots. Historical views use the next inventory event ID as the cutoff for requirements added later. Every snapshot replays only its own decisions. The latest accepted decision for every registered requirement is necessary for the gate, with at least one requirement required. The CLI additionally checks the supplied snapshot is current and compares the expected manifest.
+
+`handoff.py` reads the selected review in one transaction and writes a limited HTML and JSON packet in a fresh private directory. Export files need their own retention policy. An interrupted export can leave an incomplete directory. Neither handoffs nor gate responses are signed.
+
 ## Data flow and contracts
 
 1. CLI parses a project slug, local directory and explicit authorization. Registration binds the canonical directory, device and inode to a project in a private operator store. No repository configuration is trusted.

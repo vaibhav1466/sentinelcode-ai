@@ -2,9 +2,45 @@
 
 This release records repository metadata and human decisions. It has no AI runtime or vulnerability scanner. Read THREAT-MODEL.md before use.
 
+## Local browser preview
+
+From the repository root run `PYTHONPATH=src python3 preview/serve.py` and open [localhost:4173](http://localhost:4173/). This loopback-only demo uses generated sample data. Review changes live in your browser tab and reset on reload. The preview cannot open a private store or inventory your folders. Use the desktop app below for persistent reviews.
+
+## Desktop review workspace
+
+Try the Linux desktop with temporary sample data. Install from this trusted project directory in a dedicated Python 3.11+ virtual environment.
+
+```sh
+python3 -m pip install '.[gui]'
+sentinelcode-gui --demo
+```
+
+![Desktop overview with synthetic project data](docs/desktop-overview.png)
+
+In the demo, open **Dependency-review** from **Needs attention**. Its previous acceptance is visible beside the current inconclusive decision. Record a choice in the [review queue](docs/desktop-review.png), then check **Decision history**. Use **Files** to compare the two inventories. A normal exit deletes the demo, including demo exports.
+
+Run `sentinelcode-gui` for the private store in `~/.sentinelcode`, or specify `--home /absolute/path/to/state` to use the same store as the CLI. A missing store is initialized on first use. Existing older schemas require a separate backup and CLI upgrade. The desktop uses the base metadata inventory. Structural indexing and the SARIF archive remain CLI operations.
+
+1. Choose **New project**, select a frozen folder and confirm authorization. Registration and the first inventory commit together. All ignored and untracked files are included except entries named `.git`.
+2. Add public requirement IDs, one per line. Keep evidence in the team's controlled register. Each requirement starts pending on every new snapshot. Previous snapshots remain read-only.
+3. Use **Review queue** to record decisions. A rejected requirement requests changes. Pending and inconclusive items still need review. Only a nonempty set of accepted requirements satisfies the gate.
+4. Choose **Export review** to save `review.html` and `review.json` together in a fresh private directory inside the store. These include the snapshot identity, file counts, requirement IDs and decision history. They omit source text, paths and OS user IDs. Treat the files as confidential. The database backup command excludes exported files.
+
+### Check the human review gate from a script
+
+Keep the snapshot number and manifest SHA-256 returned by `index` for the exact build under review. The desktop also shows the full digest when you click the shortened hash in **Inventory**.
+
+```sh
+sentinelcode gate "$PROJECT" "$SNAPSHOT_ID" --manifest "$MANIFEST_SHA256"
+```
+
+The command emits JSON and returns 0 only if the snapshot is the project's latest, its stored manifest equals the supplied digest, and every registered requirement has an accepted decision. At least one requirement must exist. A failed gate returns 3 with JSON on stdout. An unknown project or snapshot returns 1. Invalid arguments return 2. Treat any nonzero exit as a stop.
+
+The command checks the ledger only. It does not rehash the working tree, verify a Git commit, evaluate imported records or prove software security. Keep the association between the build and the captured snapshot in your release records. The desktop is for one local operator. Team members can review the exported handoff offline.
+
 ## Run locally
 
-Use Linux and Python 3.11+ from this package's trusted root, outside any tree being indexed. The runtime has no third-party dependencies. For an installed command, use `python3 -m pip install .` in a dedicated virtual environment. The following example uses the source directly and an isolated sample.
+Use Linux and Python 3.11+ from this package's trusted root, outside any tree being indexed. The base CLI has no third-party dependencies. For an installed command, use `python3 -m pip install .` in a dedicated virtual environment. The following example uses the source directly and an isolated sample.
 
 ```sh
 example=$(mktemp -d)

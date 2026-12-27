@@ -1,15 +1,15 @@
-# Handoff · 0.3.0
+# Handoff · 0.4.0.dev0
 
-Work from /home/samurai/project/sentinelcode-ai. The project is outside Git. No remote publication. On this machine Python 3.14.7 and the optional native dependencies installed via pip --target .venv/lib are available. This directory is an ignored package target, not an activated virtual environment. Run
+Work from /home/samurai/project/sentinelcode-ai. No remote publication. On this machine Python 3.14.7 and the optional native dependencies installed via pip --target .venv/lib are available. The separate .venv-desktop environment includes the GUI and an editable install. Start with `.venv-desktop/bin/sentinelcode-gui --demo`. To verify the installed package, use
 
 ```sh
-STRUCTURE_LIB="$PWD/.venv/lib" sh tests/verify.sh
+PATH="$PWD/.venv-desktop/bin:$PATH" STRUCTURE_LIB="$PWD/.venv/lib" sh tests/verify.sh
 PYTHONPATH=src:.venv/lib python3 -m sentinelcode.cli --help
 ```
 
 On another machine install the structure extra as documented in README. tests/verify.sh builds a fresh wheel without downloading dependencies. Set STRUCTURE_LIB to the absolute installed package directory to enable the extra CLI smoke step.
 
-The default CLI needs only the Python runtime on Linux. Structural mode needs the extra and libseccomp.so.2. Confirm 27 tests and graph smoke output. Run PYTHONPATH=src python3 benchmarks/records.py for administrative benchmarks.
+The default CLI needs only the Python runtime on Linux. Structural mode needs the extra and libseccomp.so.2. With both extras installed, confirm 38 tests and graph smoke output. Run PYTHONPATH=src python3 benchmarks/records.py for administrative benchmarks.
 
 Schema bootstrap in database.py chains graph.MIGRATION and records.MIGRATION. Backup the private v2 state with backup before init. Restore to a new directory only. Never convert a user's active state without their approval. tests/test_phase3.py includes a populated v2 fixture and SQL rollback test.
 
