@@ -59,6 +59,8 @@ def hash_file(fd, info, buffer=None):
         if buffer is not None:
             buffer.extend(chunk)
         remaining -= len(chunk)
+    # Re-check inode metadata after reading to detect a concurrent truncate or
+    # replace between stat() and the final read.
     if stamp(os.fstat(fd)) != stamp(info):
         raise ValueError
     return digest.hexdigest()

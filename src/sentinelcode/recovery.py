@@ -15,6 +15,8 @@ def verify(db):
 
 
 def copy_store(home, destination):
+    # Destination must be a fresh, non-symlinked directory outside the current
+    # state directory and outside every registered project tree.
     dest = destination.absolute()
     if dest.resolve() != dest or dest.is_relative_to(home):
         raise ValueError

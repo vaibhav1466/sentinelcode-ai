@@ -1,3 +1,8 @@
+"""Project registry, snapshot indexing and audit trail commands.
+
+Every state change appends an event row through ``audit`` so the local ledger
+keeps a reviewable history of registrations, scans and human decisions.
+"""
 import os
 import re
 from collections import Counter
@@ -23,6 +28,8 @@ def register(db, home, name, path):
     if not IDENTIFIER.fullmatch(name) or ".." in path.parts:
         raise ValueError
     root = path.absolute()
+    # The state directory must live outside the scanned tree (and vice versa),
+    # otherwise indexing would observe the ledger itself.
     if home.is_relative_to(root) or root.is_relative_to(home):
         raise ValueError
     for row in db.execute("SELECT root FROM project"):
@@ -72,6 +79,8 @@ def index(db, project, commit, details, structured):
         "SELECT path,digest FROM file WHERE snapshot=?", (previous["id"],)))
     graph = Builder(db, name) if structured else None
     files, digest = collect(project, graph)
+    # Diff against the previous manifest before inserting the new snapshot;
+    # ``old`` is drained as paths are matched so leftovers are deletions.
     changes = {"added": [], "modified": [], "deleted": []}
     for f in files:
         prior = old.pop(f.path, None)
@@ -92,6 +101,8 @@ def index(db, project, commit, details, structured):
 
 
 def report(db, name):
+    # Requirements default to pending; only decisions attached to the latest
+    # snapshot count toward the current status.
     current = latest(db, name)
     sid = current["id"] if current else None
     history = rows(db, """SELECT e.*,d.status,d.reason FROM event e

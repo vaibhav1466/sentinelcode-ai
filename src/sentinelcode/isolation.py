@@ -42,6 +42,9 @@ def extract(kind, data):
     roots = sorted({str(distribution(p).locate_file("").resolve()) for p in packages})
     worker = Path(__file__).resolve().with_name("worker.py")
     args = [sys.executable, "-ISB", str(worker), kind, *roots]
+    # The parser child runs in an isolated interpreter (-I, -S, -B) with a
+    # scrubbed env and its JSON facts written to an anonymous memfd instead of
+    # a temp file, so no report passes through the filesystem.
     with os.fdopen(os.memfd_create("parser"), "w+b") as output:
         try:
             subprocess.run(args, input=data, stdout=output, stderr=subprocess.DEVNULL,

@@ -33,6 +33,9 @@ COMMIT;
 
 
 def resolve(source, label, paths, php_classes):
+    # Best-effort import target resolution without source text. PHP classes are
+    # resolved through namespace+class (only when unambiguous); Python counts
+    # leading dots for relative imports; JS/TS only resolves explicit ./ paths.
     if source.lower().endswith(".php"):
         candidates = php_classes.get(label.lstrip("\\"), set())
         return next(iter(candidates)) if len(candidates) == 1 else None
@@ -55,6 +58,8 @@ def resolve(source, label, paths, php_classes):
 class Builder:
     def __init__(self, db, project):
         self.db, self.project = db, project
+        # Engine tag includes parser package versions so cached analyses are
+        # invalidated when tree-sitter grammars change.
         packages = ("tree-sitter", "tree-sitter-python", "tree-sitter-javascript",
                     "tree-sitter-typescript", "tree-sitter-php")
         self.engine = "3:" + ",".join(map(version, packages))
@@ -72,6 +77,8 @@ class Builder:
         elif file.size > structure.MAX_SOURCE:
             status = "size-limit"
         else:
+            # Content-addressed cache: identical digest+grammar+engine reuses
+            # the previous facts, which is why unchanged files cost no worker.
             key = (self.project, file.digest, kind, self.engine)
             row = self.db.execute(
                 "SELECT status,facts FROM analysis WHERE project=? AND digest=? AND grammar=? AND engine=?",

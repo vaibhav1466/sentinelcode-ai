@@ -18,6 +18,8 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+# Reject duplicate JSON keys and NaN/Infinity constants: both would let two
+# different encodings of the same report hash to the same observation.
 def unique(pairs):
     obj = dict(pairs)
     if len(obj) != len(pairs):
@@ -81,6 +83,8 @@ def parse(raw):
 
 
 def line_count(project, path, expected):
+    # Walk the registered root component by component with O_NOFOLLOW so a
+    # symlink swapped in after indexing cannot redirect the read off-scope.
     file = PurePosixPath(path)
     root = open_root(project["root"])
     try:
@@ -119,6 +123,8 @@ def ingest(db, project, sid, raw):
     records = parse(raw)
     if not db.execute("SELECT 1 FROM snapshot WHERE project=? AND id=?", key).fetchone():
         raise LookupError
+    # Re-importing the same bytes is idempotent: receipt and observation rows
+    # key on digests, so duplicates only bump the duplicate counter.
     db.execute("INSERT INTO receipt(project,snapshot,digest) VALUES(?,?,?) ON CONFLICT DO NOTHING",
                (*key, digest(raw)))
     rid = db.execute("SELECT id FROM receipt WHERE project=? AND snapshot=? AND digest=?",

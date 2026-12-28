@@ -1,3 +1,9 @@
+"""Command-line entry point: argument parsing and JSON result output.
+
+Business rules live in the ledger/review modules; this layer only validates
+argument formats, applies the restrictive umask and maps exceptions to a
+generic JSON error (never echoing file contents or paths back to the caller).
+"""
 import argparse
 import json
 import os
@@ -91,6 +97,7 @@ def parser():
 
 def main(argv=None):
     args = parser().parse_args(argv)
+    # New state files (ledger, exports) are owner-only by default.
     prior = os.umask(0o077)
     try:
         home = args.home.resolve()

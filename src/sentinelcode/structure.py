@@ -38,6 +38,8 @@ def classify(path):
     return None, "other"
 
 
+# Parsers are cached per grammar; the heavy tree-sitter imports stay lazy so
+# the core CLI works without the optional [structure] extra installed.
 @lru_cache
 def parser(kind):
     from tree_sitter import Language, Parser
@@ -164,6 +166,8 @@ def extract(kind, data):
                         key = key.split(".")[0]
                     elif not key.startswith("@"):
                         key = key.split("/")[0]
+                # Normalise import roots per ecosystem so nested module paths
+                # (django.db, Laravel\..., @nestjs/common) map to one framework.
                 framework = FRAMEWORKS[ecosystem].get(key)
                 if framework:
                     facts.add(("framework-signal", framework, None))

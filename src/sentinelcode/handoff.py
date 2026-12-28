@@ -35,6 +35,8 @@ def _table(headers, rows):
 
 
 def render(data):
+    # Every dynamic field goes through html.escape and the document carries a
+    # deny-all CSP, so exported review pages are safe to open offline.
     name = escape(data["project"])
     snapshot = data["snapshot"]
     sid = snapshot["id"]

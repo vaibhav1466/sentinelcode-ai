@@ -6,6 +6,8 @@ from typing import Protocol
 from .archive import digest
 from .database import audit
 
+# Each target status accepts only the reasons listed here; the PREVIOUS map
+# below enforces the one-way promotion chain for human sign-off states.
 REASONS = {
     "pending-review": ("assigned",),
     "inconclusive": ("missing-evidence", "conflicting-records"),
@@ -53,6 +55,8 @@ def consult(db, item, provider: Provider, budget=2048):
     data = context(db, item)
     if len(data) > budget or provider.name != Offline.name:
         raise ValueError
+    # Cache key includes a digest of the prompt context: if recorded requirements
+    # or decisions changed, the cached consultation no longer applies.
     key = (item["id"], provider.name, digest(data))
     cached = db.execute("""SELECT response FROM consultation WHERE observation=?
                         AND provider=? AND context_digest=?""", key).fetchone()

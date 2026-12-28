@@ -1,3 +1,10 @@
+"""SQLite ledger schema and guarded connection management.
+
+Only metadata is persisted here (paths, digests, decisions, audit events);
+repository source text is never stored in the database. Every connection goes
+through ``session`` so directory permissions, ownership and schema version are
+checked before any query runs.
+"""
 import os
 import sqlite3
 from contextlib import contextmanager
@@ -41,6 +48,8 @@ COMMIT;
 def session(home, init=False, write=False, legacy=False):
     if init:
         home.mkdir(mode=0o700, parents=True, exist_ok=True)
+    # Private state directory: owned by the caller, no group/other permissions,
+    # and never a symlink, so the ledger cannot be redirected by another user.
     meta = home.lstat()
     if not home.is_dir() or meta.st_uid != os.getuid() or meta.st_mode & 0o077:
         raise PermissionError
@@ -54,6 +63,8 @@ def session(home, init=False, write=False, legacy=False):
         db.execute("PRAGMA foreign_keys=ON")
         db.execute("PRAGMA trusted_schema=OFF")
         version = db.execute("PRAGMA user_version").fetchone()[0]
+        # Schema versions are applied in order: base ledger -> graph -> records.
+        # Older read-only callers can still open v2 databases via legacy=True.
         if init and version == 0:
             db.executescript(SCHEMA)
             version = 1
